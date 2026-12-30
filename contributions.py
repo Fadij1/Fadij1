@@ -5,24 +5,36 @@
 Fills the pictures in contributions/ (made by build.py) with the current calendar and saves
 them to assets/. A GitHub Action runs this every few hours, so it only uses the standard library.
 
-With a GITHUB_TOKEN, as in the Action, the numbers come from GitHub's API and are current.
-Without one they come from the public profile page, which can be several hours behind.
+With a GITHUB_TOKEN, as in the Action, the numbers come from GitHub's API and the year ends
+today in Cairo, so the total matches what Fady sees when signed in. Without one they come from
+the public profile page, whose year ends today in UTC: after midnight in Cairo, it leaves out
+the new day for a few hours.
 If neither can be read, it stops with an error and leaves the last pictures alone.
 """
 import json
 import os
 import re
 import urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 USER = 'Fadij1'
+HOME = 'Africa/Cairo'
 HERE = Path(__file__).parent
 
 
 LEVELS = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE']
-QUERY = """query($user: String!) { user(login: $user) { contributionsCollection { contributionCalendar {
-  totalContributions weeks { contributionDays { date contributionLevel } } } } } }"""
+QUERY = """
+query($user: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $user) {
+    year: contributionsCollection { ...days }
+    latest: contributionsCollection(from: $from, to: $to) { ...days }
+  }
+}
+fragment days on ContributionsCollection {
+  contributionCalendar { weeks { contributionDays { date contributionCount contributionLevel } } }
+}"""
 
 
 def request(url, data=None, **headers):
@@ -32,14 +44,29 @@ def request(url, data=None, **headers):
 
 
 def from_api(token):
-    body = json.dumps({'query': QUERY, 'variables': {'user': USER}}).encode()
+    # The API's year ends today in UTC. Also ask for the next day, which may have begun in Cairo.
+    now = datetime.now(timezone.utc)
+    span = {'from': f'{now:%Y-%m-%d}T00:00:00Z', 'to': f'{now + timedelta(days=1):%Y-%m-%d}T23:59:59Z'}
+    body = json.dumps({'query': QUERY, 'variables': {'user': USER, **span}}).encode()
     answer = json.loads(request('https://api.github.com/graphql', body, Authorization=f'Bearer {token}'))
     if answer.get('errors'):
         raise SystemExit(f'GitHub API: {answer["errors"]}')
-    calendar = answer['data']['user']['contributionsCollection']['contributionCalendar']
-    days = {date.fromisoformat(day['date']): LEVELS.index(day['contributionLevel'])
-            for week in calendar['weeks'] for day in week['contributionDays']}
-    return f'{calendar["totalContributions"]:,}', days
+    return count(answer['data']['user'], now.astimezone(ZoneInfo(HOME)).date())
+
+
+def count(user, today):
+    """The total and {date: level} for the weeks from a year ago up to today."""
+    first = today - timedelta(days=365)
+    first -= timedelta(days=first.isoweekday() % 7)  # back to a Sunday, like GitHub's own graph
+    total, days = 0, {}
+    known = {day['date']: day for part in ('year', 'latest')
+             for week in user[part]['contributionCalendar']['weeks'] for day in week['contributionDays']}
+    for day in known.values():
+        when = date.fromisoformat(day['date'])
+        if first <= when <= today:
+            total += day['contributionCount']
+            days[when] = LEVELS.index(day['contributionLevel'])
+    return f'{total:,}', days
 
 
 def from_page():
