@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Fadij1?tab=repositories"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/contributions-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/contributions-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/contributions-dark.svg"><img src="assets/contributions-light.svg" width="99%" alt="My contributions in the last year"></picture></a>
+</p>
+
+<p align="center">
   <a href="https://fadij1.github.io"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-portfolio-dark.svg"><img src="assets/link-portfolio-light.svg" alt="Portfolio"></picture></a>
   <a href="https://fadij1.github.io/lab/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-lab-dark.svg"><img src="assets/link-lab-light.svg" alt="The lab: every project in one interactive book"></picture></a>
   <a href="https://fadij1.github.io/resume.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-resume-dark.svg"><img src="assets/link-resume-light.svg" alt="Résumé"></picture></a>
