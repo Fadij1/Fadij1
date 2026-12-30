@@ -1,8 +1,8 @@
-# Redraws the contribution graph in the README every morning
+# Redraws the contribution graph in the README every three hours
 name: Update contributions
 on:
   schedule:
-    - cron: '17 4 * * *' # 04:17 UTC
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 contributions.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Commit if anything changed
         run: |
           git config user.name 'github-actions[bot]'

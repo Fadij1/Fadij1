@@ -3,10 +3,14 @@
     python contributions.py
 
 Fills the pictures in contributions/ (made by build.py) with the current calendar and saves
-them to assets/. A GitHub Action runs this every day, so it only uses the standard library.
-If GitHub's page can't be read, it stops with an error and leaves the last pictures alone.
+them to assets/. A GitHub Action runs this every few hours, so it only uses the standard library.
+
+With a GITHUB_TOKEN, as in the Action, the numbers come from GitHub's API and are current.
+Without one they come from the public profile page, which can be several hours behind.
+If neither can be read, it stops with an error and leaves the last pictures alone.
 """
 import json
+import os
 import re
 import urllib.request
 from datetime import date
@@ -16,24 +20,50 @@ USER = 'Fadij1'
 HERE = Path(__file__).parent
 
 
-def fetch():
-    """The total, and the calendar as weeks of (date, level 0-4), Sunday first."""
-    request = urllib.request.Request(f'https://github.com/users/{USER}/contributions', headers={'User-Agent': 'profile-readme'})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        page = response.read().decode('utf-8')
+LEVELS = ['NONE', 'FIRST_QUARTILE', 'SECOND_QUARTILE', 'THIRD_QUARTILE', 'FOURTH_QUARTILE']
+QUERY = """query($user: String!) { user(login: $user) { contributionsCollection { contributionCalendar {
+  totalContributions weeks { contributionDays { date contributionLevel } } } } } }"""
+
+
+def request(url, data=None, **headers):
+    headers = {'User-Agent': 'profile-readme', **headers}
+    with urllib.request.urlopen(urllib.request.Request(url, data, headers), timeout=30) as response:
+        return response.read().decode('utf-8')
+
+
+def from_api(token):
+    body = json.dumps({'query': QUERY, 'variables': {'user': USER}}).encode()
+    answer = json.loads(request('https://api.github.com/graphql', body, Authorization=f'Bearer {token}'))
+    if answer.get('errors'):
+        raise SystemExit(f'GitHub API: {answer["errors"]}')
+    calendar = answer['data']['user']['contributionsCollection']['contributionCalendar']
+    days = {date.fromisoformat(day['date']): LEVELS.index(day['contributionLevel'])
+            for week in calendar['weeks'] for day in week['contributionDays']}
+    return f'{calendar["totalContributions"]:,}', days
+
+
+def from_page():
+    page = request(f'https://github.com/users/{USER}/contributions')
     total = re.search(r'([\d,]+)\s+contributions?\s+in the last year', page)
     days = {}
     for cell in re.findall(r'<td[^>]*data-date[^>]*>', page):
         day, level = re.search(r'data-date="([\d-]+)"', cell), re.search(r'data-level="([0-4])"', cell)
         days[date.fromisoformat(day[1])] = int(level[1])
+    return total and total[1], days
+
+
+def fetch():
+    """The total, and the calendar as weeks of (date, level 0-4), Sunday first."""
+    token = os.environ.get('GITHUB_TOKEN')
+    total, days = from_api(token) if token else from_page()
     if not total or not 360 <= len(days) <= 372:
-        raise SystemExit(f'Unexpected contributions page: total {total}, {len(days)} days')
+        raise SystemExit(f'Unexpected answer from GitHub: total {total}, {len(days)} days')
     weeks = []
     for day in sorted(days):
         if not weeks or day.isoweekday() == 7:
             weeks.append([])
         weeks[-1].append((day, days[day]))
-    return total[1], weeks
+    return total, weeks
 
 
 def write(glyphs, text, size, x, y, fill):
