@@ -3,7 +3,7 @@
     python contributions.py
 
 Fills the pictures in contributions/ (made by build.py) with the current calendar and saves
-them to assets/. A GitHub Action runs this every few hours, so it only uses the standard library.
+them to assets/. A GitHub Action runs this every few minutes, so it only uses the standard library.
 
 With a GITHUB_TOKEN, as in the Action, the numbers come from GitHub's API and the year ends
 today in Cairo, so the total matches what Fady sees when signed in. Without one they come from
