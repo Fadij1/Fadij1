@@ -18,6 +18,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Fadij1/Aegis-Protocol_Reliable-UDP-Transport"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/aegis-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/aegis-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/aegis-dark.svg"><img src="assets/aegis-light.svg" width="49.5%" alt="Aegis Protocol, reliable transport over UDP: Python, sockets, Stop-and-Wait ARQ"></picture></a><a href="https://github.com/Fadij1/Online-Marketplace"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/marketplace-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/marketplace-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/marketplace-dark.svg"><img src="assets/marketplace-light.svg" width="49.5%" alt="Online marketplace: React, Node.js, MongoDB, JWT"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Fadij1/Student_Information_System-SIS-"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/sis-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/sis-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/sis-dark.svg"><img src="assets/sis-light.svg" width="49.5%" alt="Student Information System: Java, JavaFX, SQL Server"></picture></a><a href="https://github.com/Fadij1/Embedded-Door-Locker-Security-System"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/locker-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/locker-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/locker-dark.svg"><img src="assets/locker-light.svg" width="49.5%" alt="Door locker security system: Embedded C, Tiva C, UART"></picture></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Fadij1?tab=repositories"><picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/contributions-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/contributions-mobile-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/contributions-dark.svg"><img src="assets/contributions-light.svg" width="99%" alt="My contributions in the last year"></picture></a>
 </p>
 
